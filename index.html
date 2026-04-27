@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Kenangan</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2589/2589175.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS: GAYA TAMPILAN --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: radial-gradient(circle at center, #3d0101 0%, #000000 100%);
+            background-attachment: fixed;
+            color: white;
+            padding: 20px;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: 0.5s;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; }
+
+        header { text-align: center; padding: 30px 0; }
+        h1 { color: #ff4d4d; text-shadow: 0 0 10px rgba(255, 77, 77, 0.5); margin-bottom: 10px; }
+
+        .theme-switch button {
+            padding: 10px 20px; border-radius: 20px; border: 1px solid #ff4d4d;
+            background: transparent; color: white; margin: 5px; cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .active { background: #ff4d4d !important; box-shadow: 0 0 15px #ff4d4d; }
+
+        /* Efek Mengambang (Floating) */
+        .song-card, .memory-card, .chat-container, .kid-photo-wrapper, .hero-card, .letter-box, .game-card {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* Playlist Lagu */
+        .playlist { display: flex; gap: 15px; overflow-x: auto; padding: 15px 0; scrollbar-width: none; }
+        .song-card {
+            background: rgba(255, 255, 255, 0.05); padding: 15px;
+            border-radius: 20px; min-width: 160px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .album-art { width: 100%; aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+        .album-art img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Bagian Umum */
+        .section { margin-bottom: 35px; }
+        .memory-card { background: rgba(255, 255, 255, 0.05); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .memory-img img { width: 100%; height: auto; display: block; }
+        .memory-info { padding: 20px; }
+
+        /* Chat Style */
+        .chat-container { display: flex; flex-direction: column; gap: 15px; padding: 20px; background: rgba(255, 255, 255, 0.03); border-radius: 25px; }
+        .chat-group { display: flex; flex-direction: column; max-width: 80%; }
+        .chat-group.left { align-self: flex-start; }
+        .chat-group.right { align-self: flex-end; align-items: flex-end; }
+        .sender-name { font-size: 0.75rem; margin-bottom: 4px; font-weight: bold; opacity: 0.8; }
+        .left .sender-name { color: #ff4d4d; }
+        .right .sender-name { color: #00d2ff; }
+        .chat-bubble { padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; }
+        .left .chat-bubble { background: #4a0404; color: white; border-bottom-left-radius: 4px; }
+        .right .chat-bubble { background: #222; color: white; border-bottom-right-radius: 4px; }
+
+        /* Foto Kecil & Hero */
+        .kid-photos-split { display: flex; gap: 15px; margin-top: 15px; }
+        .kid-photo-wrapper { flex: 1; background: rgba(255, 255, 255, 0.05); border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .kid-photo-wrapper img { width: 100%; height: 150px; object-fit: cover; display: block; }
+        .hero-card { background: rgba(255, 255, 255, 0.05); border-radius: 20px; margin-top: 15px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .hero-img img { width: 100%; height: auto; display: block; }
+        .hero-desc { padding: 15px; font-size: 0.9rem; color: #ddd; font-style: italic; }
+
+        /* SPA / Letter Section */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.8s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .letter-box { background: rgba(255, 255, 255, 0.05); padding: 30px; border-radius: 25px; border: 1px solid rgba(255, 77, 77, 0.3); text-align: center; line-height: 1.6; margin-top: 20px; }
+        .btn-main { background: #ff4d4d; color: white; width: 100%; border-radius: 20px; padding: 15px; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px rgba(255,77,77,0.3); }
+        .btn-action { padding: 12px 25px; border-radius: 15px; border: none; cursor: pointer; font-weight: bold; margin: 10px; }
+        .btn-yes { background: #ff4d4d; color: white; }
+        .btn-no { background: #444; color: white; }
+        .btn-back { background: none; border: none; color: #777; margin-top: 30px; cursor: pointer; }
+        .result-text { margin-top: 20px; font-style: italic; color: #ff4d4d; }
+
+        /* Mode Monokrom */
+        .theme-monokrom { background: #000; }
+        .theme-monokrom h1 { color: #777; text-shadow: none; }
+        .theme-monokrom img { filter: grayscale(100%); opacity: 0.5; }
+
+        /* --- MUSIC PLAYER & IMAGE GLOW --- */
+        .music-btn {
+            position: fixed; bottom: 25px; right: 25px; width: 50px; height: 50px;
+            background: rgba(255, 77, 77, 0.2); border: 1px solid #ff4d4d;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            z-index: 9999; cursor: pointer; box-shadow: 0 0 15px rgba(255, 77, 77, 0.4);
+            backdrop-filter: blur(5px);
+        }
+        .music-btn i { color: #ff4d4d; font-size: 20px; }
+        .rotating { animation: spin 3s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        img { transition: 0.3s; border: 1px solid rgba(255, 77, 77, 0.1); }
+        img:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(255, 77, 77, 0.5); }
+
+        /* --- PASSWORD STYLING --- */
+        .pass-input {
+            width: 100%; padding: 12px; border-radius: 15px; border: 1px solid #ff4d4d;
+            background: rgba(0,0,0,0.5); color: white; text-align: center; margin-bottom: 10px;
+        }
+
+        /* --- GAME CARD STYLING --- */
+        .game-card {
+            background: rgba(255, 255, 255, 0.05); border-radius: 20px; margin-top: 25px; 
+            overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); text-align: left;
+        }
+        .game-img img { width: 100%; height: auto; display: block; }
+        .game-info { padding: 15px; font-size: 0.9rem; line-height: 1.4; color: #eee; }
+    </style>
+</head>
+<body class="theme-warna">
+
+    <audio id="myAudio" loop>
+        <source src="musik.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-btn" onclick="toggleMusic()">
+        <i id="music-icon" class="fas fa-compact-disc"></i>
+    </div>
+
+    <div class="container">
+        <div id="page-utama" class="fade-in">
+            <header>
+                <h1>Kenangan</h1>
+                <p>Momen masa lalu</p>
+                <div class="theme-switch">
+                    <button onclick="changeTheme('warna')" id="btn-warna" class="active">Mode Berwarna</button>
+                    <button onclick="changeTheme('monokrom')" id="btn-monokrom">Mode Monokrom</button>
+                </div>
+            </header>
+
+            <section class="section">
+                <h2>Lagu Favorit Kita <i class="fas fa-music"></i></h2>
+                <div class="playlist">
+                    <div class="song-card"><div class="album-art"><img src="Scott.jpg"></div><h3>Scott Street</h3><p>Phoebe Bridgers</p></div>
+                    <div class="song-card"><div class="album-art"><img src="Those.jpg"></div><h3>Those Eyes</h3><p>New West</p></div>
+                    <div class="song-card"><div class="album-art"><img src="Here.jpg"></div><h3>Here With Me</h3><p>d4vd</p></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Cerita Kenangan Kita</h2>
+                <div class="memory-card">
+                    <div class="memory-info">
+                        <h3>Momen Indah</h3>
+                        <p>sering mabar mobile legend, roblox, chattan 🗿</p>
+                    </div>
+                    <div class="memory-img">
+                        <img src="Sybau.jpg" alt="Sybau">
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Cuplikan Chat <i class="fas fa-comment-dots"></i></h2>
+                <div class="chat-container">
+                    <div class="chat-group left"><span class="sender-name">Milkysusu</span><div class="chat-bubble">imy</div></div>
+                    <div class="chat-group right"><span class="sender-name">imguyxD1</span><div class="chat-bubble">SERIUSSS??</div></div>
+                    <div class="chat-group left"><span class="sender-name">Milkysusu</span><div class="chat-bubble">tapi boong</div></div>
+                    <div class="chat-group right"><span class="sender-name">imguyxD1</span><div class="chat-bubble">anj lah</div></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>dirimu waktu kecil 🗿😹</h2>
+                <div class="kid-photos-split">
+                    <div class="kid-photo-wrapper"><img src="Kecil1.jpg"></div>
+                    <div class="kid-photo-wrapper"><img src="Kecil2.jpg"></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>hero favoritmu di mobile legend 🤭</h2>
+                <div class="hero-card">
+                    <div class="hero-img"><img src="Lylia.jpg"></div>
+                    <div class="hero-desc">lu kalau pake ini jago banget bjir 🥶🥶, bahkan pernah savage waktu mabar</div>
+                    
+                    <div class="hero-img"><img src="Lylia_Horor.jpg"></div>
+                </div>
+
+                <div class="hero-card">
+                    <div class="hero-img"><img src="Kagura.jpg"></div>
+                    <div class="hero-desc">kalau ini jago juga, cuman jarang liat lu pake kagura, intinya ya jago lah 👍🏻</div>
+                </div>
+            </section>
+
+            <section class="section">
+                <button class="btn-main" onclick="tampilkanMasalah()">
+                    <i class="fas fa-heart"></i> Ape tu woi 🤭🤭
+                </button>
+            </section>
+
+            <section class="section" style="margin-bottom: 100px;">
+                <h2>game roblox yang sering mabar (seingatku)</h2>
+                
+                <div class="game-card">
+                    <div class="game-img"><img src="SurviveKiller.jpg"></div>
+                    <div class="game-info">
+                        dulu lu pernah ajak gw mabar game ini, seru dikejar-kejar ama killer 🗿, waktu gw jadi killer gw incer lu pertama kali aowkwowk 😹😹
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-img"><img src="TowerOfHell.jpg"></div>
+                    <div class="game-info">
+                        dulu gw ngajak lu balapan ama gw disaat masa primenya gw 🗿 dan yap siapa yang kalah? inget2 dulu 😹🗿
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="page-masalah" class="hidden fade-in">
+            <header>
+                <h2>Surat Untukmu</h2>
+                <hr style="border: 0.5px solid #ff4d4d; width: 50px; margin: 10px auto;">
+            </header>
+            
+            <div class="letter-box">
+                <div id="box-password">
+                    <p style="margin-bottom: 15px;">Halaman ini terkunci. Masukkan kata sandi:</p>
+                    <input type="password" id="input-sandi" class="pass-input" placeholder="Ketik kata sandi...">
+                    <button class="btn-action btn-yes" onclick="cekSandi()">Buka Surat</button>
+                    <p id="pesan-salah" style="color: yellow; font-size: 0.8rem; margin-top: 10px;" class="hidden">Kata sandi salah!</p>
+                </div>
+
+                <div id="isi-surat" class="hidden">
+                    <p>
+                        "pas aku karo cah 8B, sindy, iso iso ne aku ngechat sampean " aku kangen chat e kene", brengsek kan? wes disenengi karo cah liyane tapi wes kadung nyaman karo masa lalu ne 😞, pas aku ngechat sampean aku wes bener-bener jujur karo perasaan ku dewe, mboh nopo otak ku duwe kepikiran ngechat sampean, tapi keputusan nem iku gak salah, nek aku dadi sampean mesti ne keputusan e podo koyok koe, jujur I'm so sorry 🙏🙏 maafkan aku 🙏 penyesalan karna ngirim pesan iku 🙏😔, nek duwe masalah/sakit hati teko aku sepurane 🙏😣, wediku link iki mbok kirim sindy, tapi yoweslah karepem, seng penting sepurane 🙏"
+                    </p>
+
+                    <div id="pilihan-maaf" style="margin-top: 20px;">
+                        <p>Maafkan dia?</p>
+                        <button class="btn-action btn-yes" onclick="jawabMaaf('ya')">Ya</button>
+                        <button class="btn-action btn-no" onclick="jawabMaaf('tidak')">Tidak</button>
+                    </div>
+
+                    <div id="hasil-maaf" class="hidden result-text"></div>
+                </div>
+
+                <button onclick="kembaliKeUtama()" class="btn-back">
+                    <i class="fas fa-undo"></i> Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let roseIcon = '🌹';
+        const musik = document.getElementById("myAudio");
+        const icon = document.getElementById("music-icon");
+        const btn = document.querySelector(".music-btn");
+
+        function toggleMusic() {
+            if (musik.paused) {
+                musik.play();
+                icon.classList.add('rotating');
+                btn.style.boxShadow = "0 0 20px #ff4d4d";
+            } else {
+                musik.pause();
+                icon.classList.remove('rotating');
+                btn.style.boxShadow = "none";
+            }
+        }
+
+        function cekSandi() {
+            const sandi = document.getElementById("input-sandi").value;
+            const boxPass = document.getElementById("box-password");
+            const isiSurat = document.getElementById("isi-surat");
+            const pesanSalah = document.getElementById("pesan-salah");
+
+            if (sandi.toLowerCase() === "maaf") {
+                boxPass.classList.add("hidden");
+                isiSurat.classList.remove("hidden");
+            } else {
+                pesanSalah.classList.remove("hidden");
+            }
+        }
+
+        function changeTheme(mode) {
+            document.body.className = 'theme-' + mode;
+            document.getElementById('btn-warna').className = (mode === 'warna' ? 'active' : '');
+            document.getElementById('btn-monokrom').className = (mode === 'monokrom' ? 'active' : '');
+            roseIcon = (mode === 'monokrom' ? '🥀' : '🌹');
+        }
+
+        function tampilkanMasalah() {
+            musik.play();
+            icon.classList.add('rotating');
+            btn.style.boxShadow = "0 0 20px #ff4d4d";
+            document.getElementById('page-utama').classList.add('hidden');
+            document.getElementById('page-masalah').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function kembaliKeUtama() {
+            document.getElementById("box-password").classList.remove("hidden");
+            document.getElementById("isi-surat").classList.add("hidden");
+            document.getElementById("input-sandi").value = "";
+            document.getElementById("pesan-salah").classList.add("hidden");
+            document.getElementById('page-masalah').classList.add('hidden');
+            document.getElementById('page-utama').classList.remove('hidden');
+        }
+
+        function jawabMaaf(jawaban) {
+            const kotakPilihan = document.getElementById('pilihan-maaf');
+            const kotakHasil = document.getElementById('hasil-maaf');
+            kotakPilihan.classList.add('hidden');
+            kotakHasil.classList.remove('hidden');
+            if(jawaban === 'ya') {
+                changeTheme('warna');
+                kotakHasil.innerHTML = "makasih sudah maafin aku 🙏🥺, soal e masalah iki dihantui terus nok pikiranku";
+            } else {
+                changeTheme('monokrom');
+                kotakHasil.innerHTML = "kalau belum bisa memaafkan gapapa kok, mau sampe ga dimaafin juga gapapa, aku tetap menunggu";
+            }
+        }
+
+        function createRose() {
+            const rose = document.createElement('div');
+            rose.innerHTML = roseIcon; 
+            rose.style.position = 'fixed'; rose.style.top = '-50px'; rose.style.left = Math.random() * 100 + 'vw';
+            rose.style.fontSize = (Math.random() * 20 + 15) + 'px'; rose.style.zIndex = '9999';
+            rose.style.pointerEvents = 'none';
+            const duration = Math.random() * 3000 + 4000;
+            const animation = rose.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: `translateY(110vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], { duration: duration, easing: 'linear' });
+            document.body.appendChild(rose);
+            animation.onfinish = () => rose.remove();
+        }
+        setInterval(createRose, 450);
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
